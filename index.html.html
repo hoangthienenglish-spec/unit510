@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chiếc Nón Kỳ Diệu - Tiếng Anh 10 (Unit 5: Inventions)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --gold: #f59e0b;
+            --gold-light: #fef3c7;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --panel: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background: radial-gradient(circle at center top, #1e3a8a 0%, #0f172a 85%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header {
+            background: linear-gradient(90deg, #b45309 0%, #f59e0b 50%, #b45309 100%);
+            color: #0f172a;
+            padding: 0.9rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.45);
+            position: relative;
+        }
+        header h1 {
+            font-size: 1.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        header p {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .top-controls {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 0.5rem;
+        }
+        .btn-top {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 0.45rem 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-top:hover { background: #1e293b; }
+
+        .game-layout {
+            max-width: 1340px;
+            margin: 1.2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 1.2rem;
+        }
+        @media (max-width: 980px) {
+            .game-layout { grid-template-columns: 1fr; }
+            .top-controls { position: static; transform: none; justify-content: center; margin-top: 0.5rem; }
+        }
+
+        .panel {
+            background: rgba(30, 41, 59, 0.92);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 16px;
+            padding: 1.15rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+        .panel-header {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Wheel */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0.4rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas#wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid var(--gold);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
+        }
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 28px solid #ef4444;
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.7));
+            z-index: 10;
+        }
+        .spin-center-btn {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fef08a 0%, #f59e0b 70%, #b45309 100%);
+            border: 4px solid white;
+            color: #0f172a;
+            font-weight: 900;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+            z-index: 5;
+            transition: transform 0.15s;
+        }
+        .spin-center-btn:hover:not(:disabled) { transform: scale(1.08); }
+        .spin-center-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .wheel-status {
+            text-align: center;
+            background: #0f172a;
+            border: 1px dashed var(--gold);
+            border-radius: 10px;
+            padding: 0.65rem;
+            margin-top: 0.6rem;
+            font-weight: 700;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+        }
+
+        /* Teams / 4 Groups */
+        .teams-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.55rem;
+        }
+        .team-card {
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 0.55rem 0.7rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .team-card.active-turn {
+            border-color: var(--gold);
+            background: rgba(245, 158, 11, 0.16);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+        }
+        .team-name-input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 0.92rem;
+            width: 100%;
+            margin-top: 2px;
+        }
+        .team-name-input:focus {
+            outline: none;
+            border-bottom: 1px solid var(--gold);
+        }
+        .team-score {
+            font-size: 1.18rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin-top: 4px;
+        }
+
+        /* Level Selector Tabs (Easy / Hard) */
+        .level-bar {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            background: #0f172a;
+            padding: 0.45rem;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+        .level-btn {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: transparent;
+            color: #cbd5e1;
+            font-weight: 800;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+        .level-btn:hover {
+            background: rgba(255,255,255,0.06);
+        }
+        .level-btn.active-easy {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: #10b981;
+            color: #6ee7b7;
+        }
+        .level-btn.active-hard {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #fca5a5;
+        }
+
+        /* QR Access Block */
+        .qr-box {
+            background: #0f172a;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 12px;
+            padding: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .qr-img-wrap {
+            background: #ffffff;
+            padding: 6px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qr-img-wrap img {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .qr-details {
+            flex: 1;
+            min-width: 0;
+        }
+        .qr-url-input {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 0.35rem 0.55rem;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            margin: 0.35rem 0;
+        }
+        .qr-actions {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .qr-warn {
+            font-size: 0.74rem;
+            color: #fbbf24;
+            margin-top: 0.35rem;
+            line-height: 1.35;
+        }
+
+        /* QR Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 1rem;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-card {
+            background: #1e293b;
+            border: 2px solid var(--gold);
+            border-radius: 18px;
+            padding: 1.5rem;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        }
+        .modal-qr-frame {
+            background: #ffffff;
+            padding: 14px;
+            border-radius: 14px;
+            width: 260px;
+            height: 260px;
+            margin: 1rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-qr-frame img {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Word Board (Crossword Style) */
+        .round-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+        }
+        .round-badge {
+            background: var(--gold);
+            color: #0f172a;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+        .diff-pill {
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.8rem;
+        }
+        .diff-pill.easy { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid #10b981; }
+        .diff-pill.hard { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid #ef4444; }
+
+        .clue-box {
+            background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%);
+            border: 1px solid #60a5fa;
+            border-radius: 12px;
+            padding: 0.95rem 1.15rem;
+            margin-bottom: 1.1rem;
+        }
+        .clue-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #93c5fd;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+        .clue-text {
+            font-size: 1.12rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .word-board {
+            background: #0f172a;
+            border: 3px solid var(--gold);
+            border-radius: 14px;
+            padding: 1.4rem 1rem;
+            min-height: 148px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.1rem;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .word-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.42rem;
+        }
+        .letter-tile {
+            width: 44px;
+            height: 52px;
+            background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+            border: 2px solid #94a3b8;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #0f172a;
+            box-shadow: 0 4px 0 #475569;
+            transition: transform 0.3s, background 0.3s;
+            user-select: none;
+        }
+        .letter-tile.hidden-tile {
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            border-color: #60a5fa;
+            color: transparent;
+            box-shadow: 0 4px 0 #1e3a8a;
+        }
+        .letter-tile.highlight-tile {
+            background: #fde047;
+            transform: scale(1.12);
+        }
+        @media (max-width: 600px) {
+            .letter-tile { width: 32px; height: 40px; font-size: 1.2rem; }
+        }
+
+        /* Alphabet Keyboard */
+        .keyboard-section {
+            margin-bottom: 1rem;
+        }
+        .keyboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.38rem;
+        }
+        .key-btn {
+            width: 39px;
+            height: 41px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #334155;
+            color: white;
+            font-weight: 800;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .key-btn:hover:not(:disabled) {
+            background: var(--gold);
+            color: #0f172a;
+            transform: translateY(-2px);
+        }
+        .key-btn.vowel {
+            border-color: #f59e0b;
+            color: #fde68a;
+        }
+        .key-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Guess Whole Word & Action Bar */
+        .solve-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .solve-input-group {
+            display: flex;
+            gap: 0.4rem;
+            flex: 1;
+            min-width: 250px;
+        }
+        .solve-input-group input {
+            flex: 1;
+            padding: 0.6rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid #64748b;
+            background: #0f172a;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+        }
+        .btn {
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .btn-gold { background: var(--gold); color: #0f172a; }
+        .btn-gold:hover { background: #fbbf24; }
+        .btn-green { background: var(--success); color: white; }
+        .btn-green:hover { background: #059669; }
+        .btn-blue { background: var(--primary-light); color: white; }
+        .btn-blue:hover { background: #2563eb; }
+        .btn-dark { background: #334155; color: white; }
+        .btn-dark:hover { background: #475569; }
+        .btn-xs { padding: 0.3rem 0.55rem; font-size: 0.76rem; border-radius: 6px; }
+
+        .meaning-banner {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid #10b981;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎩 CHIẾC NÓN KỲ DIỆU – TIẾNG ANH 10</h1>
+    <p>Chủ đề: UNIT 5 – INVENTIONS (Từ Vựng Trọng Tâm – Global Success)</p>
+    <div class="top-controls">
+        <button class="btn-top" onclick="openQrModal()">📱 Phóng to QR</button>
+        <button class="btn-top" id="soundBtn" onclick="toggleSound()">🔊 Âm thanh: BẬT</button>
+        <button class="btn-top" onclick="resetFullGame()">🔄 Chơi lại</button>
+    </div>
+</header>
+
+<div class="game-layout">
+    <!-- LEFT COLUMN: WHEEL, 4 GROUPS (TỔ 1-4) & AUTO QR -->
+    <div style="display:flex; flex-direction:column; gap:1.1rem;">
+        <div class="panel">
+            <div class="panel-header">
+                <span>🎡 Vòng Quay Điểm Số</span>
+                <span style="font-size:0.8rem; color:var(--muted);" id="currentSpinValDisplay">Chưa quay</span>
+            </div>
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <canvas id="wheel" width="320" height="320"></canvas>
+                <button class="spin-center-btn" id="spinBtn" onclick="spinWheel()">QUAY</button>
+            </div>
+            <div class="wheel-status" id="wheelStatus">
+                <span style="color:var(--gold);">Nhấn QUAY để xác định điểm cho lượt đoán chữ!</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <span>🏆 Bảng Điểm 4 Tổ (Tổ 1 – 4)</span>
+                <span style="font-size:0.75rem; color:var(--muted);">(Nhấp chọn tổ thi)</span>
+            </div>
+            <div class="teams-grid" id="teamsGrid"></div>
+            <div style="margin-top:0.7rem; display:flex; justify-content:space-between; align-items:center;">
+                <button class="btn btn-dark" style="font-size:0.78rem; padding:0.38rem 0.65rem;" onclick="nextTeamTurn()">⏭️ Chuyển lượt tổ tiếp theo</button>
+                <span style="font-size:0.75rem; color:var(--muted);">Sửa tên trực tiếp</span>
+            </div>
+        </div>
+
+        <!-- AUTO QR BLOCK -->
+        <div class="panel">
+            <div class="panel-header">
+                <span>📱 Mã QR Truy Cập Nhanh</span>
+                <span style="font-size:0.75rem; color:#34d399;">Tự động theo URL</span>
+            </div>
+            <div class="qr-box">
+                <div class="qr-img-wrap">
+                    <img id="qrMiniImg" alt="Mã QR truy cập trò chơi" />
+                </div>
+                <div class="qr-details">
+                    <div style="font-size:0.82rem; font-weight:700; color:#e2e8f0;">Quét mã để mở trên điện thoại:</div>
+                    <input type="text" id="qrUrlInput" class="qr-url-input" placeholder="Dán URL HTTPS nếu mở từ máy..." onchange="updateQrFromInput()" />
+                    <div class="qr-actions">
+                        <button class="btn btn-gold btn-xs" onclick="openQrModal()">🔍 Chiếu lớn QR</button>
+                        <button class="btn btn-dark btn-xs" id="copyUrlBtn" onclick="copyCurrentUrl()">📋 Sao chép link</button>
+                    </div>
+                    <div id="qrLocalHint" class="qr-warn" style="display:none;">
+                        ⚠️ Đang mở tệp nội bộ (<code>file://</code>). Đăng lên GitHub Pages/Netlify hoặc dán link HTTPS vào ô trên để học sinh quét.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: DIFFICULTY TABS & PUZZLE BOARD -->
+    <div class="panel">
+        <!-- 2 DIFFICULTY LEVELS -->
+        <div class="level-bar">
+            <button class="level-btn active-easy" id="btnLevelEasy" onclick="switchDifficulty('easy')">
+                🟢 MỨC DỄ (Từ đơn cốt lõi – 7 câu)
+            </button>
+            <button class="level-btn" id="btnLevelHard" onclick="switchDifficulty('hard')">
+                🔴 MỨC KHÓ (Cụm từ & Thuật ngữ nâng cao – 7 câu)
+            </button>
+        </div>
+
+        <div class="round-bar">
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+                <span class="round-badge" id="roundIndicator">CÂU 1 / 7</span>
+                <span class="diff-pill easy" id="diffBadge">Mức Dễ • Giải ô chữ +800đ</span>
+                <span style="font-size:0.88rem; color:#cbd5e1; font-weight:600;" id="wordLengthInfo">Số chữ cái: --</span>
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-blue" style="padding:0.4rem 0.8rem; font-size:0.85rem;" onclick="speakCurrentAnswer()">🔊 Đọc từ đáp án</button>
+                <button class="btn btn-dark" style="padding:0.4rem 0.8rem; font-size:0.85rem;" onclick="nextPuzzle()">Câu tiếp theo ➔</button>
+            </div>
+        </div>
+
+        <div class="clue-box">
+            <div class="clue-label">💡 Gợi ý từ vựng Unit 5: Inventions</div>
+            <div class="clue-text" id="clueText">Đang tải câu đố...</div>
+        </div>
+
+        <div class="word-board" id="wordBoard"></div>
+
+        <div class="keyboard-section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                <span style="font-size:0.84rem; color:var(--muted); font-weight:600;">
+                    Chọn chữ cái sau khi quay (Viền vàng là Nguyên âm <strong style="color:#fde68a;">A, E, I, O, U</strong> – tốn 200 điểm để mua):
+                </span>
+            </div>
+            <div class="keyboard-grid" id="keyboardGrid"></div>
+        </div>
+
+        <div class="solve-bar">
+            <div class="solve-input-group">
+                <input type="text" id="guessInput" placeholder="Nhập đáp án cả từ / cụm từ tiếng Anh để giải ô chữ..." onkeypress="if(event.key==='Enter') solveFullWord()">
+                <button class="btn btn-gold" id="solveBtnLabel" onclick="solveFullWord()">🎯 Giải ô chữ (+800đ)</button>
+            </div>
+            <button class="btn btn-green" onclick="revealAllTiles()">👁️ Mở toàn bộ đáp án</button>
+        </div>
+
+        <div class="meaning-banner" id="meaningBanner"></div>
+    </div>
+</div>
+
+<!-- FULLSCREEN QR MODAL -->
+<div class="modal-backdrop" id="qrModal" onclick="if(event.target===this) closeQrModal()">
+    <div class="modal-card">
+        <h2 style="color:var(--gold); font-size:1.3rem;">📱 QUÉT MÃ QR ĐỂ THAM GIA</h2>
+        <p style="font-size:0.9rem; color:#cbd5e1; margin-top:0.3rem;">Chiếc Nón Kỳ Diệu – Tiếng Anh 10 (Unit 5: Inventions)</p>
+        <div class="modal-qr-frame">
+            <img id="qrModalImg" alt="Mã QR phóng to" />
+        </div>
+        <div id="modalUrlText" style="font-size:0.8rem; color:#93c5fd; word-break:break-all; margin-bottom:1rem;"></div>
+        <div style="display:flex; justify-content:center; gap:0.6rem;">
+            <button class="btn btn-gold" onclick="copyCurrentUrl()">📋 Sao chép đường dẫn</button>
+            <button class="btn btn-dark" onclick="closeQrModal()">✖ Đóng</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- AUTO QR GENERATOR BY PAGE URL ---
+    let activeShareUrl = "";
+
+    function buildQrImageUrl(targetUrl, size) {
+        return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=4&data=${encodeURIComponent(targetUrl)}`;
+    }
+
+    function initAutoQr() {
+        const currentHref = window.location.href;
+        const isLocal = window.location.protocol === "file:";
+        const urlInput = document.getElementById("qrUrlInput");
+        const localHint = document.getElementById("qrLocalHint");
+
+        urlInput.value = currentHref;
+        if (isLocal) {
+            localHint.style.display = "block";
+        }
+        applyQrUrl(currentHref);
+    }
+
+    function applyQrUrl(url) {
+        activeShareUrl = url.trim() || window.location.href;
+        document.getElementById("qrMiniImg").src = buildQrImageUrl(activeShareUrl, 160);
+        document.getElementById("qrModalImg").src = buildQrImageUrl(activeShareUrl, 320);
+        document.getElementById("modalUrlText").innerText = activeShareUrl;
+    }
+
+    function updateQrFromInput() {
+        const val = document.getElementById("qrUrlInput").value.trim();
+        if (val) {
+            applyQrUrl(val);
+            if (val.startsWith("http://") || val.startsWith("https://")) {
+                document.getElementById("qrLocalHint").style.display = "none";
+            }
+        }
+    }
+
+    function openQrModal() {
+        document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeQrModal() {
+        document.getElementById("qrModal").classList.remove("open");
+    }
+
+    function copyCurrentUrl() {
+        if (navigator.clipboard && activeShareUrl) {
+            navigator.clipboard.writeText(activeShareUrl).then(() => {
+                const btn = document.getElementById("copyUrlBtn");
+                const oldText = btn.innerText;
+                btn.innerText = "✅ Đã chép!";
+                setTimeout(() => { btn.innerText = oldText; }, 1800);
+            });
+        }
+    }
+
+    // --- AUDIO ENGINE ---
+    let soundOn = true;
+    const ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playBeep(freq, type, dur, delay = 0) {
+        if (!soundOn) return;
+        if (ctxAudio.state === 'suspended') ctxAudio.resume();
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctxAudio.currentTime + delay);
+        gain.gain.setValueAtTime(0.14, ctxAudio.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctxAudio.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(ctxAudio.currentTime + delay);
+        osc.stop(ctxAudio.currentTime + delay + dur);
+    }
+
+    function playTick() { playBeep(650, 'triangle', 0.04); }
+    function playDing() {
+        playBeep(587.33, 'sine', 0.15, 0);
+        playBeep(880, 'sine', 0.35, 0.1);
+    }
+    function playBuzz() {
+        playBeep(180, 'sawtooth', 0.35, 0);
+        playBeep(140, 'sawtooth', 0.45, 0.18);
+    }
+    function playFanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playBeep(f, 'sine', 0.6, i * 0.14));
+    }
+
+    function toggleSound() {
+        soundOn = !soundOn;
+        document.getElementById('soundBtn').innerText = soundOn ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    }
+
+    // --- UNIT 5 VOCABULARY BANK: 2 LEVELS (EASY / HARD) ---
+    const puzzleBank = {
+        easy: [
+            {
+                word: "LAPTOP",
+                clue: "A small, portable computer that you can carry and use on your lap. (Máy tính xách tay)",
+                meaning: "<strong>LAPTOP</strong> /ˈlæptɒp/ (n): Máy tính xách tay – thiết bị học tập và làm việc di động."
+            },
+            {
+                word: "SMARTPHONE",
+                clue: "A mobile phone with a touchscreen that can connect to the Internet and run apps. (Điện thoại thông minh)",
+                meaning: "<strong>SMARTPHONE</strong> /ˈsmɑːtfəʊn/ (n): Điện thoại thông minh."
+            },
+            {
+                word: "HARDWARE",
+                clue: "The physical parts of a computer such as the screen, keyboard, and mouse. (Phần cứng máy tính)",
+                meaning: "<strong>HARDWARE</strong> /ˈhɑːdweə(r)/ (n): Phần cứng máy tính (trái nghĩa với <em>software</em> – phần mềm)."
+            },
+            {
+                word: "SOFTWARE",
+                clue: "The programs and operating information used by a computer. (Phần mềm máy tính)",
+                meaning: "<strong>SOFTWARE</strong> /ˈsɒftweə(r)/ (n): Phần mềm / các chương trình chạy trên máy tính."
+            },
+            {
+                word: "INVENT",
+                clue: "To design or create something that has never existed before. (Phát minh ra)",
+                meaning: "<strong>INVENT</strong> /ɪnˈvent/ (v): Phát minh, sáng chế (danh từ: <em>invention</em> – sự phát minh; <em>inventor</em> – nhà phát minh)."
+            },
+            {
+                word: "VALUABLE",
+                clue: "Very useful, helpful, or important for people's daily lives. (Có giá trị, hữu ích)",
+                meaning: "<strong>VALUABLE</strong> /ˈvæljuəbl/ (adj): Quý giá, rất hữu ích (ví dụ: <em>a valuable invention</em> – một phát minh giá trị)."
+            },
+            {
+                word: "BATTERY",
+                clue: "A device inside a phone or laptop that stores electricity so it can work without a cable. (Pin thiết bị)",
+                meaning: "<strong>BATTERY</strong> /ˈbætri/ (n): Pin (cụm từ: <em>charge a battery</em> – sạc pin)."
+            }
+        ],
+        hard: [
+            {
+                word: "ARTIFICIAL INTELLIGENCE",
+                clue: "The study and development of computer systems that can copy intelligent human behaviour (AI).",
+                meaning: "<strong>ARTIFICIAL INTELLIGENCE</strong> /ˌɑːtɪˈfɪʃl ɪnˈtelɪdʒəns/ (n): Trí tuệ nhân tạo (AI)."
+            },
+            {
+                word: "DRIVERLESS CAR",
+                clue: "A modern vehicle controlled by computers and sensors with no human driver needed.",
+                meaning: "<strong>DRIVERLESS CAR</strong> /ˈdraɪvələs kɑː(r)/ (n): Xe ô tô tự lái / không người lái."
+            },
+            {
+                word: "VACUUM CLEANER",
+                clue: "An electrical household machine that cleans floors and carpets by sucking up dirt and dust.",
+                meaning: "<strong>VACUUM CLEANER</strong> /ˈvækjuəm kliːnə(r)/ (n): Máy hút bụi."
+            },
+            {
+                word: "STORAGE SPACE",
+                clue: "The amount of digital memory available on a computer or phone to keep files and photos.",
+                meaning: "<strong>STORAGE SPACE</strong> /ˈstɔːrɪdʒ speɪs/ (n): Dung lượng lưu trữ / không gian bộ nhớ."
+            },
+            {
+                word: "THREE D PRINTING",
+                clue: "A technology that makes solid three-dimensional objects layer by layer from a digital model.",
+                meaning: "<strong>THREE-D PRINTING</strong> /ˌθriː ˈdiː ˈprɪntɪŋ/ (n): Công nghệ in 3D."
+            },
+            {
+                word: "EXPERIMENT",
+                clue: "A scientific test carried out in order to discover or prove how something works.",
+                meaning: "<strong>EXPERIMENT</strong> /ɪkˈsperɪmənt/ (n/v): Cuộc thí nghiệm / làm thí nghiệm (cụm từ: <em>do/carry out an experiment</em>)."
+            },
+            {
+                word: "COMMUNICATE",
+                clue: "To share or exchange information, news, or ideas with other people using technology.",
+                meaning: "<strong>COMMUNICATE</strong> /kəˈmjuːnɪkeɪt/ (v): Giao tiếp, liên lạc (danh từ: <em>communication</em>)."
+            }
+        ]
+    };
+
+    // --- WHEEL SEGMENTS ---
+    const segments = [
+        { label: "300", value: 300, type: "POINTS", color: "#2563eb" },
+        { label: "500", value: 500, type: "POINTS", color: "#059669" },
+        { label: "MẤT LƯỢT", value: 0, type: "LOSE", color: "#475569" },
+        { label: "800", value: 800, type: "POINTS", color: "#d97706" },
+        { label: "NHÂN ĐÔI", value: 0, type: "DOUBLE", color: "#7c3aed" },
+        { label: "400", value: 400, type: "POINTS", color: "#0284c7" },
+        { label: "MẤT ĐIỂM", value: 0, type: "BANKRUPT", color: "#dc2626" },
+        { label: "1000", value: 1000, type: "POINTS", color: "#f59e0b" },
+        { label: "600", value: 600, type: "POINTS", color: "#10b981" },
+        { label: "MAY MẮN", value: 500, type: "LUCKY", color: "#ec4899" }
+    ];
+
+    let wheelAngle = 0;
+    let spinning = false;
+    let currentSpinReward = null;
+    let canGuessConsonant = false;
+
+    // --- 4 GROUPS (TỔ 1–4) ---
+    let teams = [
+        { name: "Tổ 1", score: 0 },
+        { name: "Tổ 2", score: 0 },
+        { name: "Tổ 3", score: 0 },
+        { name: "Tổ 4", score: 0 }
+    ];
+    let activeTeamIdx = 0;
+
+    // --- PUZZLE STATE ---
+    let currentLevel = "easy"; // 'easy' | 'hard'
+    let currentPuzzleIdx = 0;
+    let revealedLetters = new Set();
+    let usedLetters = new Set();
+    let puzzleSolved = false;
+    const VOWELS = new Set(["A", "E", "I", "O", "U"]);
+
+    function getSolveBonus() {
+        return currentLevel === "hard" ? 1200 : 800;
+    }
+
+    function switchDifficulty(level) {
+        currentLevel = level;
+        const btnEasy = document.getElementById("btnLevelEasy");
+        const btnHard = document.getElementById("btnLevelHard");
+        const diffBadge = document.getElementById("diffBadge");
+        const solveBtnLabel = document.getElementById("solveBtnLabel");
+
+        if (level === "easy") {
+            btnEasy.className = "level-btn active-easy";
+            btnHard.className = "level-btn";
+            diffBadge.className = "diff-pill easy";
+            diffBadge.innerText = "Mức Dễ • Giải ô chữ +800đ";
+            solveBtnLabel.innerText = "🎯 Giải ô chữ (+800đ)";
+        } else {
+            btnEasy.className = "level-btn";
+            btnHard.className = "level-btn active-hard";
+            diffBadge.className = "diff-pill hard";
+            diffBadge.innerText = "Mức Khó • Giải ô chữ +1200đ";
+            solveBtnLabel.innerText = "🎯 Giải ô chữ (+1200đ)";
+        }
+        loadPuzzle(0);
+    }
+
+    // --- DRAW WHEEL ---
+    function drawWheel() {
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const r = cx - 6;
+        const arc = (2 * Math.PI) / segments.length;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        segments.forEach((seg, i) => {
+            const angle = wheelAngle + i * arc;
+            ctx.beginPath();
+            ctx.fillStyle = seg.color;
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, angle, angle + arc);
+            ctx.lineTo(cx, cy);
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.45)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle + arc / 2);
+            ctx.textAlign = "right";
+            ctx.fillStyle = (seg.label === "1000") ? "#0f172a" : "#ffffff";
+            ctx.font = "bold 14px Segoe UI, sans-serif";
+            ctx.fillText(seg.label, r - 16, 5);
+            ctx.restore();
+        });
+    }
+
+    function spinWheel() {
+        if (spinning || puzzleSolved) return;
+        spinning = true;
+        canGuessConsonant = false;
+        document.getElementById('spinBtn').disabled = true;
+        document.getElementById('wheelStatus').innerHTML = `<span style="color:#fde047;">🎡 Đang quay cho ${teams[activeTeamIdx].name}...</span>`;
+
+        const extra = (5 + Math.random() * 4) * 2 * Math.PI;
+        const dur = 3500;
+        const startAng = wheelAngle;
+        const startTime = performance.now();
+        let lastSeg = -1;
+
+        function step(now) {
+            const t = Math.min((now - startTime) / dur, 1);
+            const ease = 1 - Math.pow(1 - t, 3);
+            wheelAngle = startAng + extra * ease;
+            drawWheel();
+
+            const arc = (2 * Math.PI) / segments.length;
+            const norm = ((1.5 * Math.PI - wheelAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+            const segIdx = Math.floor(norm / arc);
+            if (segIdx !== lastSeg) {
+                playTick();
+                lastSeg = segIdx;
+            }
+
+            if (t < 1) {
+                requestAnimationFrame(step);
+            } else {
+                spinning = false;
+                document.getElementById('spinBtn').disabled = false;
+                onWheelResult(segments[segIdx]);
+            }
+        }
+        requestAnimationFrame(step);
+    }
+
+    function onWheelResult(seg) {
+        const statusEl = document.getElementById('wheelStatus');
+        document.getElementById('currentSpinValDisplay').innerText = seg.label;
+
+        if (seg.type === "LOSE") {
+            playBuzz();
+            statusEl.innerHTML = `<span style="color:#f87171;">😢 Ô MẤT LƯỢT! Chuyển lượt sang tổ tiếp theo.</span>`;
+            nextTeamTurn();
+        } else if (seg.type === "BANKRUPT") {
+            playBuzz();
+            teams[activeTeamIdx].score = 0;
+            renderTeams();
+            statusEl.innerHTML = `<span style="color:#ef4444;">💥 MẤT ĐIỂM! ${teams[activeTeamIdx].name} về 0 điểm và mất lượt.</span>`;
+            nextTeamTurn();
+        } else if (seg.type === "LUCKY") {
+            playFanfare();
+            teams[activeTeamIdx].score += 500;
+            renderTeams();
+            currentSpinReward = { type: "POINTS", value: 500 };
+            canGuessConsonant = true;
+            statusEl.innerHTML = `<span style="color:#f472b6;">🎁 MAY MẮN (+500đ ngay)! Mời chọn 1 Phụ âm (mỗi chữ +500đ)!</span>`;
+        } else if (seg.type === "DOUBLE") {
+            playDing();
+            currentSpinReward = { type: "DOUBLE", value: 0 };
+            canGuessConsonant = true;
+            statusEl.innerHTML = `<span style="color:#c084fc;">⚡ Ô NHÂN ĐÔI! Đoán đúng Phụ âm sẽ được NHÂN ĐÔI tổng điểm hiện tại!</span>`;
+        } else {
+            playDing();
+            currentSpinReward = { type: "POINTS", value: seg.value };
+            canGuessConsonant = true;
+            statusEl.innerHTML = `<span style="color:#34d399;">🎯 ${seg.value} ĐIỂM! Mời ${teams[activeTeamIdx].name} chọn 1 Phụ âm!</span>`;
+        }
+    }
+
+    // --- RENDER 4 GROUPS ---
+    function renderTeams() {
+        const grid = document.getElementById('teamsGrid');
+        grid.innerHTML = teams.map((t, idx) => `
+            <div class="team-card ${idx === activeTeamIdx ? 'active-turn' : ''}" onclick="setActiveTeam(${idx})">
+                <div>
+                    <span style="font-size:0.72rem; color:${idx === activeTeamIdx ? '#f59e0b' : '#64748b'}; display:block;">
+                        ${idx === activeTeamIdx ? '▶ ĐANG THI' : 'Chờ lượt'}
+                    </span>
+                    <input class="team-name-input" value="${t.name}" onclick="event.stopPropagation()" onchange="renameTeam(${idx}, this.value)">
+                </div>
+                <div class="team-score">${t.score} đ</div>
+            </div>
+        `).join('');
+    }
+
+    function setActiveTeam(idx) {
+        activeTeamIdx = idx;
+        renderTeams();
+    }
+
+    function renameTeam(idx, newName) {
+        teams[idx].name = newName.trim() || `Tổ ${idx + 1}`;
+    }
+
+    function nextTeamTurn() {
+        activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+        canGuessConsonant = false;
+        renderTeams();
+    }
+
+    // --- PUZZLE LOGIC ---
+    function loadPuzzle(idx) {
+        const list = puzzleBank[currentLevel];
+        currentPuzzleIdx = idx % list.length;
+        const p = list[currentPuzzleIdx];
+        revealedLetters.clear();
+        usedLetters.clear();
+        puzzleSolved = false;
+        canGuessConsonant = false;
+
+        document.getElementById('roundIndicator').innerText = `CÂU ${currentPuzzleIdx + 1} / ${list.length}`;
+        const letterCount = p.word.replace(/\s+/g, '').length;
+        document.getElementById('wordLengthInfo').innerText = `Số chữ cái: ${letterCount} chữ`;
+        document.getElementById('clueText').innerText = p.clue;
+        document.getElementById('meaningBanner').style.display = "none";
+        document.getElementById('guessInput').value = "";
+        document.getElementById('wheelStatus').innerHTML = `<span style="color:var(--gold);">Lượt của <strong>${teams[activeTeamIdx].name}</strong> – Hãy nhấn QUAY!</span>`;
+
+        renderWordBoard();
+        renderKeyboard();
+    }
+
+    function renderWordBoard(highlightChar = null) {
+        const p = puzzleBank[currentLevel][currentPuzzleIdx];
+        const board = document.getElementById('wordBoard');
+        const words = p.word.split(' ');
+
+        board.innerHTML = words.map(w => `
+            <div class="word-row">
+                ${w.split('').map(ch => {
+                    const isShown = revealedLetters.has(ch) || puzzleSolved;
+                    const isHighlight = (ch === highlightChar);
+                    return `<div class="letter-tile ${isShown ? '' : 'hidden-tile'} ${isHighlight ? 'highlight-tile' : ''}">${isShown ? ch : ''}</div>`;
+                }).join('')}
+            </div>
+        `).join('');
+    }
+
+    function renderKeyboard() {
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('');
+        const grid = document.getElementById('keyboardGrid');
+        grid.innerHTML = alphabet.map(ch => {
+            const isVowel = VOWELS.has(ch);
+            const disabled = usedLetters.has(ch) || puzzleSolved;
+            return `<button class="key-btn ${isVowel ? 'vowel' : ''}" ${disabled ? 'disabled' : ''} onclick="handleLetterClick('${ch}')">${ch}</button>`;
+        }).join('');
+    }
+
+    function handleLetterClick(ch) {
+        if (puzzleSolved || usedLetters.has(ch)) return;
+        const isVowel = VOWELS.has(ch);
+        const p = puzzleBank[currentLevel][currentPuzzleIdx];
+
+        if (isVowel) {
+            if (teams[activeTeamIdx].score < 200) {
+                alert(`${teams[activeTeamIdx].name} cần tối thiểu 200 điểm để mua nguyên âm "${ch}"!`);
+                return;
+            }
+            teams[activeTeamIdx].score -= 200;
+            renderTeams();
+        } else {
+            if (!canGuessConsonant) {
+                alert("Bạn cần nhấn QUAY ở vòng quay bên trái trước khi đoán Phụ âm!");
+                return;
+            }
+        }
+
+        usedLetters.add(ch);
+        canGuessConsonant = false;
+
+        let count = 0;
+        for (const c of p.word) {
+            if (c === ch) count++;
+        }
+
+        if (count > 0) {
+            playDing();
+            revealedLetters.add(ch);
+            renderWordBoard(ch);
+            renderKeyboard();
+
+            if (!isVowel && currentSpinReward) {
+                if (currentSpinReward.type === "DOUBLE") {
+                    teams[activeTeamIdx].score *= 2;
+                    document.getElementById('wheelStatus').innerHTML = `<span style="color:#c084fc;">🎉 Có ${count} chữ "${ch}"! ${teams[activeTeamIdx].name} được NHÂN ĐÔI điểm!</span>`;
+                } else {
+                    const earned = count * currentSpinReward.value;
+                    teams[activeTeamIdx].score += earned;
+                    document.getElementById('wheelStatus').innerHTML = `<span style="color:#34d399;">🎉 Chính xác! Có ${count} chữ "${ch}" (+${earned} điểm). Mời quay tiếp hoặc giải ô chữ!</span>`;
+                }
+                renderTeams();
+            } else if (isVowel) {
+                document.getElementById('wheelStatus').innerHTML = `<span style="color:#fde047;">✨ Mua nguyên âm "${ch}" thành công (có ${count} chữ)!</span>`;
+            }
+
+            checkAutoComplete();
+        } else {
+            playBuzz();
+            renderKeyboard();
+            document.getElementById('wheelStatus').innerHTML = `<span style="color:#f87171;">❌ Rất tiếc, không có chữ "${ch}"! Chuyển lượt thi.</span>`;
+            nextTeamTurn();
+        }
+    }
+
+    function checkAutoComplete() {
+        const p = puzzleBank[currentLevel][currentPuzzleIdx];
+        const allChars = p.word.replace(/\s+/g, '').split('');
+        const allRevealed = allChars.every(c => revealedLetters.has(c));
+        if (allRevealed) {
+            completePuzzle(false);
+        }
+    }
+
+    function solveFullWord() {
+        if (puzzleSolved) return;
+        const guess = document.getElementById('guessInput').value.trim().toUpperCase().replace(/[^A-Z\s]/g, '');
+        const target = puzzleBank[currentLevel][currentPuzzleIdx].word;
+
+        if (!guess) {
+            alert("Vui lòng nhập từ tiếng Anh bạn muốn giải!");
+            return;
+        }
+
+        if (guess === target) {
+            const bonus = getSolveBonus();
+            teams[activeTeamIdx].score += bonus;
+            renderTeams();
+            completePuzzle(true, bonus);
+        } else {
+            playBuzz();
+            document.getElementById('wheelStatus').innerHTML = `<span style="color:#f87171;">❌ Giải ô chữ "${guess}" chưa chính xác! Mất lượt thi.</span>`;
+            nextTeamTurn();
+        }
+    }
+
+    function completePuzzle(bySolving, bonus = 0) {
+        puzzleSolved = true;
+        playFanfare();
+        renderWordBoard();
+        renderKeyboard();
+        const p = puzzleBank[currentLevel][currentPuzzleIdx];
+        document.getElementById('wheelStatus').innerHTML = bySolving
+            ? `<span style="color:#fbbf24;">🏆 XUẤT SẮC! ${teams[activeTeamIdx].name} giải đúng ô chữ (+${bonus} điểm)!</span>`
+            : `<span style="color:#34d399;">🎉 Ô chữ đã được mở hoàn toàn!</span>`;
+
+        const banner = document.getElementById('meaningBanner');
+        banner.style.display = "block";
+        banner.innerHTML = `✅ <strong>Đáp án & Giải nghĩa từ vựng Unit 5:</strong><br>${p.meaning}`;
+        speakCurrentAnswer();
+    }
+
+    function revealAllTiles() {
+        if (puzzleSolved) return;
+        completePuzzle(false);
+    }
+
+    function nextPuzzle() {
+        loadPuzzle(currentPuzzleIdx + 1);
+    }
+
+    function speakCurrentAnswer() {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(puzzleBank[currentLevel][currentPuzzleIdx].word.toLowerCase());
+        utter.lang = 'en-US';
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+    }
+
+    function resetFullGame() {
+        teams = [
+            { name: "Tổ 1", score: 0 },
+            { name: "Tổ 2", score: 0 },
+            { name: "Tổ 3", score: 0 },
+            { name: "Tổ 4", score: 0 }
+        ];
+        activeTeamIdx = 0;
+        renderTeams();
+        loadPuzzle(0);
+    }
+
+    // --- INIT ---
+    initAutoQr();
+    drawWheel();
+    renderTeams();
+    loadPuzzle(0);
+</script>
+</body>
+</html>
